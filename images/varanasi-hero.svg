@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- Twilight Golden-Saffron-Indigo Sky -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#170f2e"/>
+      <stop offset="32%" stop-color="#4c1d1b"/>
+      <stop offset="68%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+
+    <!-- Divine Sun / Aura Behind Kashi Vishwanath -->
+    <radialGradient id="vishwanathAura" cx="42%" cy="44%" r="36%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+      <stop offset="38%" stop-color="#f59e0b" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Sacred Golden Spire Gradient for Kashi Vishwanath -->
+    <linearGradient id="goldSpire" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="35%" stop-color="#fde047"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+
+    <!-- Sandstone & Heritage Temple Silhouette -->
+    <linearGradient id="templeDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2c160c"/>
+      <stop offset="100%" stop-color="#0f0704"/>
+    </linearGradient>
+
+    <!-- River Ganga Reflection Gradient -->
+    <linearGradient id="gangaWater" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="42%" stop-color="#78350f"/>
+      <stop offset="65%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- Ganga Aarti Fire Glow -->
+    <radialGradient id="aartiFire" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="1600" height="620" fill="url(#skyGrad)"/>
+  <circle cx="670" cy="390" r="360" fill="url(#vishwanathAura)"/>
+
+  <!-- Subtle Sacred Mandala / Om Halo in Sky -->
+  <g stroke="#fde68a" fill="none" opacity="0.16">
+    <circle cx="670" cy="340" r="175" stroke-width="2" stroke-dasharray="8 6"/>
+    <circle cx="670" cy="340" r="215" stroke-width="1.5"/>
+    <circle cx="670" cy="340" r="255" stroke-width="1" stroke-dasharray="4 10"/>
+  </g>
+
+  <!-- Distant Birds -->
+  <g stroke="#fef3c7" stroke-width="2.2" fill="none" opacity="0.65">
+    <path d="M980,210 Q992,198 1004,210 Q1016,198 1028,210"/>
+    <path d="M1045,185 Q1054,176 1063,185 Q1072,176 1081,185"/>
+    <path d="M260,235 Q270,225 280,235 Q290,225 300,235"/>
+  </g>
+
+  <!-- 1. LEFT: Kedar Ghat Striped Temple & Darbhanga Palace Jharokhas -->
+  <g fill="url(#templeDark)">
+    <rect x="20" y="340" width="230" height="260"/>
+    <!-- Palace Domes -->
+    <path d="M45,340 Q75,285 105,340 Z"/>
+    <path d="M155,340 Q190,275 225,340 Z"/>
+    <!-- Kedar Temple Shikhara -->
+    <path d="M245,580 L285,295 L325,580 Z"/>
+    <circle cx="285" cy="286" r="6" fill="#fbbf24"/>
+  </g>
+  <!-- Kedar Temple Red & White Vertical Stripes Accent -->
+  <g fill="#dc2626" opacity="0.55">
+    <rect x="268" y="390" width="8" height="170"/>
+    <rect x="285" y="365" width="8" height="195"/>
+    <rect x="302" y="390" width="8" height="170"/>
+  </g>
+
+  <!-- 2. CENTER-LEFT: GRAND SHRI KASHI VISHWANATH TEMPLE (GOLDEN SPIRES & CORRIDOR) -->
+  <!-- Corridor Gateway Base -->
+  <rect x="350" y="420" width="380" height="170" fill="url(#templeDark)"/>
+  <!-- Arched Corridor Pillars -->
+  <g fill="#f59e0b" opacity="0.35">
+    <rect x="375" y="465" width="28" height="75" rx="14"/>
+    <rect x="420" y="465" width="28" height="75" rx="14"/>
+    <rect x="635" y="465" width="28" height="75" rx="14"/>
+    <rect x="680" y="465" width="28" height="75" rx="14"/>
+  </g>
+
+  <!-- Left Golden Dome of Kashi Vishwanath -->
+  <path d="M445,425 C450,310 475,245 495,215 C515,245 540,310 545,425 Z" fill="url(#goldSpire)"/>
+  <circle cx="495" cy="204" r="8" fill="#fef08a"/>
+  <path d="M495,172 L495,198 M487,182 Q495,190 503,182" stroke="#fef08a" stroke-width="3" fill="none"/>
+
+  <!-- Main Tallest Golden Shikhara of Shri Kashi Vishwanath -->
+  <path d="M530,425 C538,275 568,185 595,140 C622,185 652,275 660,425 Z" fill="url(#goldSpire)"/>
+  <!-- Intricate Temple Tiers -->
+  <g stroke="#78350f" stroke-width="2" opacity="0.45">
+    <line x1="556" y1="260" x2="634" y2="260"/>
+    <line x1="548" y1="305" x2="642" y2="305"/>
+    <line x1="540" y1="350" x2="650" y2="350"/>
+  </g>
+  <!-- Kalash & Trishul on Main Spire -->
+  <circle cx="595" cy="126" r="10" fill="#fef08a"/>
+  <path d="M595,88 L595,118 M585,100 Q595,110 605,100" stroke="#fef08a" stroke-width="3.5" fill="none"/>
+
+  <!-- 3. CENTER-RIGHT: NEPALI PAGODA TEMPLE (LALITA GHAT) & SANKAT MOCHAN / DURGA SHIKHARA -->
+  <g fill="url(#templeDark)">
+    <!-- Nepali Pagoda Multi-Tiered Roofs -->
+    <rect x="755" y="435" width="120" height="155"/>
+    <polygon points="735,435 815,385 895,435"/>
+    <polygon points="750,395 815,350 880,395"/>
+    <polygon points="768,360 815,320 862,360"/>
+    <line x1="815" y1="295" x2="815" y2="320" stroke="#fbbf24" stroke-width="3"/>
+
+    <!-- Durga Kund / Nagara Shikhara Temple on Right -->
+    <rect x="915" y="410" width="210" height="180"/>
+    <path d="M945,410 C955,305 980,255 1005,225 C1030,255 1055,305 1065,410 Z"/>
+    <circle cx="1005" cy="215" r="7" fill="#fbbf24"/>
+    <polygon points="1075,410 1105,345 1135,410"/>
+  </g>
+
+  <!-- 4. GHAT STEPS ALONG THE ENTIRE RIVERFRONT -->
+  <polygon points="0,565 1360,565 1420,612 0,612" fill="#1c0d06"/>
+  <line x1="0" y1="580" x2="1380" y2="580" stroke="#78350f" stroke-width="2"/>
+  <line x1="0" y1="595" x2="1400" y2="595" stroke="#78350f" stroke-width="2"/>
+
+  <!-- 5. EVENING GANGA AARTI MULTI-TIERED BRASS LAMPS AT DASHASHWAMEDH GHAT -->
+  <g>
+    <!-- Aarti Lamp 1 -->
+    <circle cx="510" cy="532" r="34" fill="url(#aartiFire)"/>
+    <polygon points="494,544 526,544 510,516" fill="#fef08a"/>
+    <!-- Aarti Lamp 2 -->
+    <circle cx="595" cy="528" r="38" fill="url(#aartiFire)"/>
+    <polygon points="577,542 613,542 595,510" fill="#fef08a"/>
+    <!-- Aarti Lamp 3 -->
+    <circle cx="680" cy="532" r="34" fill="url(#aartiFire)"/>
+    <polygon points="664,544 696,544 680,516" fill="#fef08a"/>
+    <!-- Aarti Lamp 4 -->
+    <circle cx="765" cy="532" r="34" fill="url(#aartiFire)"/>
+    <polygon points="749,544 781,544 765,516" fill="#fef08a"/>
+  </g>
+
+  <!-- 6. RIVER GANGA & GOLDEN TEMPLE REFLECTIONS -->
+  <rect x="0" y="610" width="1600" height="290" fill="url(#gangaWater)"/>
+
+  <!-- Golden Reflections of Kashi Vishwanath & Aarti Lamps on Ganga Water -->
+  <g stroke="#fde047" stroke-linecap="round" opacity="0.5">
+    <line x1="485" y1="630" x2="785" y2="630" stroke-width="5"/>
+    <line x1="505" y1="655" x2="765" y2="655" stroke-width="6"/>
+    <line x1="525" y1="685" x2="745" y2="685" stroke-width="4"/>
+    <line x1="545" y1="720" x2="725" y2="720" stroke-width="5"/>
+    <line x1="565" y1="760" x2="705" y2="760" stroke-width="4"/>
+    <line x1="580" y1="805" x2="690" y2="805" stroke-width="3"/>
+  </g>
+
+  <!-- Traditional Banarasi Wooden Boats on the Ganga -->
+  <g fill="#0f0704">
+    <path d="M880,695 Q995,738 1120,695 Q1080,726 995,730 Q915,726 880,695 Z"/>
+    <rect x="970" y="681" width="48" height="15" rx="3"/>
+    <path d="M1220,755 Q1315,788 1415,755 Q1385,778 1315,781 Q1250,778 1220,755 Z"/>
+  </g>
+
+  <!-- Floating Deepdaan Diyas on the Ganges -->
+  <g fill="#fef08a">
+    <circle cx="430" cy="670" r="4"/>
+    <circle cx="470" cy="730" r="4.5"/>
+    <circle cx="810" cy="680" r="4"/>
+    <circle cx="850" cy="765" r="4.5"/>
+    <circle cx="1150" cy="795" r="4"/>
+  </g>
+</svg>

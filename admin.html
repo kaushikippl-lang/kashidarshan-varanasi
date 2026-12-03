@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KashiDarshan — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: rgba(24, 24, 27, 0.78);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: calc(100vh - 56px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 26px;
+      backdrop-filter: blur(16px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.7), transparent);
+    }
+
+    .login-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    .login-card h2 {
+      font-family: "Cinzel", serif;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .login-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .login-input {
+      width: 100%;
+      background: rgba(9, 9, 11, 0.8);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 12px 44px 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .login-input:focus { border-color: var(--accent); }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.82rem;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    /* Dashboard */
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-family: "Cinzel", serif;
+      font-size: 1.6rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand span {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover { border-color: rgba(255,255,255,0.28); transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #09090b; border-color: var(--accent); }
+    .btn-primary:hover { background: #fbbf24; }
+    .btn-full { width: 100%; padding: 12px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); padding: 6px 12px; font-size: 0.8rem; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    }
+
+    .stat-label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 2rem; font-weight: 700; margin-top: 6px; color: #fff; }
+    .stat-sub { font-size: 0.8rem; color: var(--accent); margin-top: 4px; }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tabs { display: flex; gap: 8px; background: var(--surface); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
+    .tab-btn {
+      padding: 8px 18px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--accent); color: #09090b; }
+
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      width: 280px;
+      max-width: 100%;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: rgba(255,255,255,0.03); color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.76rem; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #18181b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div class="login-wrap" id="loginScreen">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <h2>KashiDarshan Admin</h2>
+      <p>Dashboard access karne ke liye admin password dalein.</p>
+      <form id="loginForm">
+        <div class="input-group">
+          <input type="password" id="passwordInput" class="login-input" placeholder="Enter Admin Password" required />
+          <button type="button" class="toggle-pass" onclick="togglePassword()">👁️</button>
+        </div>
+        <div class="error-msg" id="loginError"></div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="container hidden" id="dashboardScreen">
+    <div class="topbar">
+      <div class="brand">
+        <h1>🕉️ KashiDarshan <span>Admin Panel</span></h1>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="loadAllData()">↻ Refresh</button>
+        <a href="/" class="btn btn-primary">↗ Live Website</a>
+        <button class="btn btn-danger" style="padding: 9px 14px; font-size: 0.88rem;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Travel Vlogs</div>
+        <div class="stat-value" id="statVlogs">0</div>
+        <div class="stat-sub">Saved in SQLite DB</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Q&A Posts</div>
+        <div class="stat-value" id="statQA">0</div>
+        <div class="stat-sub">Traveler tips & questions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Security Status</div>
+        <div class="stat-value" style="color: #34d399; font-size: 1.5rem; margin-top: 12px;">● Protected</div>
+        <div class="stat-sub">Token-authenticated session</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabQA" onclick="switchTab('qa')">💬 Q&A Wall</button>
+        <button class="tab-btn" id="tabVlogs" onclick="switchTab('vlogs')">🎥 Travel Vlogs</button>
+      </div>
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search posts, names, or locations..." oninput="renderCurrentTab()" />
+    </div>
+
+    <div class="table-card" id="qaSection">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Visitor Name</th>
+              <th>Question / Tip</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="qaTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card hidden" id="vlogsSection">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Vlog Title & Note</th>
+              <th>Creator</th>
+              <th>Location</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vlogsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allQA = [];
+    let allVlogs = [];
+    let currentTab = "qa";
+
+    function getToken() {
+      return sessionStorage.getItem("kashi_admin_token");
+    }
+
+    function togglePassword() {
+      const inp = document.getElementById("passwordInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function showDashboard() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboardScreen").classList.remove("hidden");
+      loadAllData();
+    }
+
+    function showLogin() {
+      sessionStorage.removeItem("kashi_admin_token");
+      document.getElementById("dashboardScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("passwordInput").value = "";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("passwordInput").value;
+      const errBox = document.getElementById("loginError");
+      errBox.textContent = "";
+
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        });
+
+        const data = await res.json();
+        if (res.ok && data.token) {
+          sessionStorage.setItem("kashi_admin_token", data.token);
+          showDashboard();
+        } else {
+          errBox.textContent = "Galat password! Dobara try karo.";
+        }
+      } catch {
+        errBox.textContent = "Server connect nahi ho raha.";
+      }
+    });
+
+    async function logout() {
+      const token = getToken();
+      if (token) {
+        await fetch("/api/admin/logout", {
+          method: "POST",
+          headers: { "x-admin-token": token },
+        });
+      }
+      showLogin();
+      showToast("Logged out successfully");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabQA").classList.toggle("active", tab === "qa");
+      document.getElementById("tabVlogs").classList.toggle("active", tab === "vlogs");
+      document.getElementById("qaSection").classList.toggle("hidden", tab !== "qa");
+      document.getElementById("vlogsSection").classList.toggle("hidden", tab !== "vlogs");
+      renderCurrentTab();
+    }
+
+    async function loadAllData() {
+      try {
+        const [qaRes, vlogsRes] = await Promise.all([
+          fetch("/api/qa"),
+          fetch("/api/vlogs"),
+        ]);
+        allQA = await qaRes.json();
+        allVlogs = await vlogsRes.json();
+
+        document.getElementById("statQA").textContent = allQA.length;
+        document.getElementById("statVlogs").textContent = allVlogs.length;
+        renderCurrentTab();
+      } catch {
+        showToast("Error loading database data");
+      }
+    }
+
+    function renderCurrentTab() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+
+      if (currentTab === "qa") {
+        const filtered = allQA.filter(
+          (item) => item.name.toLowerCase().includes(query) || item.text.toLowerCase().includes(query)
+        );
+        const tbody = document.getElementById("qaTableBody");
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No Q&A posts found.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered.map((item) => `
+          <tr>
+            <td>#${item.id}</td>
+            <td><strong>${item.name}</strong></td>
+            <td>${item.text}</td>
+            <td style="color: var(--muted); font-size: 0.82rem;">${item.created_at || "-"}</td>
+            <td><button class="btn btn-danger" onclick="deleteItem('qa', ${item.id})">Delete</button></td>
+          </tr>
+        `).join("");
+      } else {
+        const filtered = allVlogs.filter(
+          (v) =>
+            v.title.toLowerCase().includes(query) ||
+            v.creator.toLowerCase().includes(query) ||
+            v.location.toLowerCase().includes(query)
+        );
+        const tbody = document.getElementById("vlogsTableBody");
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No travel vlogs found.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered.map((v) => `
+          <tr>
+            <td>#${v.id}</td>
+            <td>
+              <strong>${v.title}</strong><br>
+              <small style="color: var(--muted);">${v.note}</small>
+            </td>
+            <td>${v.creator}</td>
+            <td><span class="tag">${v.location}</span></td>
+            <td><button class="btn btn-danger" onclick="deleteItem('vlogs', ${v.id})">Delete</button></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    async function deleteItem(type, id) {
+      if (!confirm(`Are you sure you want to delete #${id}?`)) return;
+      const res = await fetch(`/api/${type}?id=${id}`, {
+        method: "DELETE",
+        headers: { "x-admin-token": getToken() || "" },
+      });
+
+      if (res.status === 401) {
+        showToast("Session expired. Dobara login karo.");
+        showLogin();
+        return;
+      }
+
+      if (res.ok) {
+        showToast(`Deleted #${id} successfully`);
+        loadAllData();
+      }
+    }
+
+    // Check agar already logged in hai
+    if (getToken()) {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>

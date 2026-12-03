@@ -1,0 +1,9 @@
+{
+  "name": "kashidarshan-varanasi-website",
+  "version": "8.1.0",
+  "description": "KashiDarshan Varanasi Tourist, Temples, Map, Food & Vlog Guide running on Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
