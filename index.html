@@ -405,5 +405,98 @@
       animate(element, { opacity: [0, 1], y: [20, 0] }, { duration: 0.55, ease: "easeOut" });
     });
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDrye3flCo6zvxIrt0kSEIQ-KtIKB_MC-Q",
+    authDomain: "kashidarshan-varanasi.firebaseapp.com",
+    projectId: "kashidarshan-varanasi",
+    storageBucket: "kashidarshan-varanasi.firebasestorage.app",
+    messagingSenderId: "58467315847",
+    appId: "1:58467315847:web:7ce5b1d17b84a8cdff4822",
+    measurementId: "G-F10JQ5JKZ2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  const userText = document.getElementById("kdUserText");
+  const loginBtn = document.getElementById("kdLoginBtn");
+  const syncBtn = document.getElementById("kdSyncBtn");
+  const logoutBtn = document.getElementById("kdLogoutBtn");
+
+  // LocalStorage se saara plan data collect karo
+  function getLocalPlanData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      data[k] = localStorage.getItem(k);
+    }
+    return data;
+  }
+
+  // Cloud mein save karo
+  async function savePlanToCloud(user, showAlert = true) {
+    if (!user) return;
+    await setDoc(doc(db, "userPlans", user.uid), {
+      email: user.email,
+      name: user.displayName,
+      planData: getLocalPlanData(),
+      updatedAt: new Date().toISOString()
+    });
+    if (showAlert) alert("✅ Tumhara Kashi Plan cloud mein save ho gaya! Ab kisi bhi mobile/PC par login karke dekh sakte ho.");
+  }
+
+  // Cloud se load karo
+  async function loadPlanFromCloud(user) {
+    const snap = await getDoc(doc(db, "userPlans", user.uid));
+    if (snap.exists() && snap.data().planData) {
+      const cloudData = snap.data().planData;
+      let changed = false;
+      Object.entries(cloudData).forEach(([k, v]) => {
+        if (localStorage.getItem(k) !== v) {
+          localStorage.setItem(k, v);
+          changed = true;
+        }
+      });
+      if (changed) location.reload(); // Naya synced plan screen par dikhane ke liye
+    }
+  }
+
+  loginBtn.onclick = async () => {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      alert("Login Error: " + err.message);
+    }
+  };
+
+  syncBtn.onclick = () => savePlanToCloud(auth.currentUser, true);
+
+  logoutBtn.onclick = async () => {
+    await signOut(auth);
+    alert("Logged out!");
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      userText.textContent = "👤 " + (user.displayName || user.email).split(" ")[0];
+      loginBtn.style.display = "none";
+      syncBtn.style.display = "inline-block";
+      logoutBtn.style.display = "inline-block";
+      await loadPlanFromCloud(user);
+    } else {
+      userText.textContent = "☁️ Sync your Kashi Plan";
+      loginBtn.style.display = "inline-block";
+      syncBtn.style.display = "none";
+      logoutBtn.style.display = "none";
+    }
+  });
+</script>
 </body>
 </html>
