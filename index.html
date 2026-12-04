@@ -405,7 +405,14 @@
       animate(element, { opacity: [0, 1], y: [20, 0] }, { duration: 0.55, ease: "easeOut" });
     });
   </script>
-  <script type="module">
+<!-- 🔥 Firebase Login & Cloud Plan Sync -->
+<div id="kdAuthBar" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;align-items:center;gap:8px;background:#18181b;color:#fff;padding:8px 14px;border-radius:99px;border:1px solid rgba(245,158,11,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.4);font-family:sans-serif;font-size:13px;">
+  <span id="kdUserText">☁️ Sync your Kashi Plan</span>
+  <button id="kdLoginBtn" style="background:#f59e0b;color:#09090b;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">Google Login</button>
+  <button id="kdSyncBtn" style="display:none;background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">☁️ Save Plan</button>
+  <button id="kdLogoutBtn" style="display:none;background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:99px;font-weight:600;cursor:pointer;">Logout</button>
+</div>
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
