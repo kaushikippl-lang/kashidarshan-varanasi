@@ -2,7 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { Database } = require("node:sqlite");
+const { DatabaseSync } = require("node:sqlite");
 
 const PORT = process.env.PORT || 3000;
 const ROOT_DIR = __dirname;
@@ -14,7 +14,7 @@ function isAdmin(req) {
 }
 
 // Initialize SQLite database
-const db = new Database(path.join(ROOT_DIR, "kashi.db"));
+const db = new DatabaseSync(path.join(ROOT_DIR, "kashi.db"));
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS vlogs (
