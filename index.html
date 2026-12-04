@@ -410,6 +410,7 @@
   <button id="kdSyncBtn" style="display:none;background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">☁️ Save Plan</button>
   <button id="kdLogoutBtn" style="display:none;background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:99px;font-weight:600;cursor:pointer;">Logout</button>
 </div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
@@ -435,7 +436,6 @@
   const syncBtn = document.getElementById("kdSyncBtn");
   const logoutBtn = document.getElementById("kdLogoutBtn");
 
-  // LocalStorage se saara plan data collect karo
   function getLocalPlanData() {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -445,7 +445,6 @@
     return data;
   }
 
-  // Cloud mein save karo
   async function savePlanToCloud(user, showAlert = true) {
     if (!user) return;
     await setDoc(doc(db, "userPlans", user.uid), {
@@ -457,7 +456,6 @@
     if (showAlert) alert("✅ Tumhara Kashi Plan cloud mein save ho gaya! Ab kisi bhi mobile/PC par login karke dekh sakte ho.");
   }
 
-  // Cloud se load karo
   async function loadPlanFromCloud(user) {
     const snap = await getDoc(doc(db, "userPlans", user.uid));
     if (snap.exists() && snap.data().planData) {
@@ -469,7 +467,7 @@
           changed = true;
         }
       });
-      if (changed) location.reload(); // Naya synced plan screen par dikhane ke liye
+      if (changed) location.reload();
     }
   }
 
