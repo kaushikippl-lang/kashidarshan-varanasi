@@ -13,13 +13,15 @@
 </head>
 <body>
 
-  <!-- Top Essential Banner -->
+ <!-- Top Essential Banner -->
   <div class="top-ticker">
     <span>🪔 Evening Ganga Aarti at Dashashwamedh Ghat starts at <strong>6:45 PM</strong></span>
     <span>•</span>
     <span>🌤️ Best Season: Oct – March</span>
     <span>•</span>
     <span>🚨 Tourist Helpline: <strong>1363 / 112</strong></span>
+    <span>•</span>
+    <span>🕒 <strong id="liveDateTime">Loading...</strong></span>
   </div>
 
   <!-- Navigation Header -->
@@ -501,6 +503,29 @@
       logoutBtn.style.display = "none";
     }
   });
+</script>
+  <script>
+  function updateKashiClock() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+    const timeStr = now.toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+    const el = document.getElementById('liveDateTime');
+    if (el) el.textContent = `${dateStr} | ${timeStr} IST`;
+  }
+  updateKashiClock();
+  setInterval(updateKashiClock, 1000);
 </script>
 </body>
 </html>
