@@ -13,7 +13,8 @@
 </head>
 <body>
 
- <!-- Top Essential Banner -->
+ 
+<!-- Top Essential Banner -->
   <div class="top-ticker">
     <span>🪔 Evening Ganga Aarti at Dashashwamedh Ghat starts at <strong>6:45 PM</strong></span>
     <span>•</span>
@@ -23,7 +24,6 @@
     <span>•</span>
     <span>🕒 <strong id="liveDateTime">Loading...</strong></span>
   </div>
-
   <!-- Navigation Header -->
   <header class="navbar">
     <div class="container nav-inner">
@@ -387,11 +387,10 @@
   <!-- Leaflet Interactive Map JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="js/script.js"></script>
-
-
+  
   <!-- Modern Motion Animations (No npm required) -->
   <script type="module">
-    import { animate, inView, stagger } from "https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm";
+    import { animate, stagger, inView } from "https://cdn.jsdelivr.net/npm/motion@11/+esm";
 
     // Hero entrance animation
     animate(
@@ -405,127 +404,136 @@
       animate(element, { opacity: [0, 1], y: [20, 0] }, { duration: 0.55, ease: "easeOut" });
     });
   </script>
-<!-- 🔥 Firebase Login & Cloud Plan Sync -->
-<div id="kdAuthBar" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;align-items:center;gap:8px;background:#18181b;color:#fff;padding:8px 14px;border-radius:99px;border:1px solid rgba(245,158,11,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.4);font-family:sans-serif;font-size:13px;">
-  <span id="kdUserText">☁️ Sync your Kashi Plan</span>
-  <button id="kdLoginBtn" style="background:#f59e0b;color:#09090b;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">Google Login</button>
-  <button id="kdSyncBtn" style="display:none;background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">☁️ Save Plan</button>
-  <button id="kdLogoutBtn" style="display:none;background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:99px;font-weight:600;cursor:pointer;">Logout</button>
-</div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  <!-- 🔥 Firebase Login & Cloud Plan Sync -->
+  <div id="kdAuthBar" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;align-items:center;gap:8px;background:#18181b;color:#fff;padding:8px 14px;border-radius:99px;border:1px solid rgba(245,158,11,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.4);font-family:sans-serif;font-size:13px;">
+    <span id="kdUserText">☁️ Sync your Kashi Plan</span>
+    <button id="kdLoginBtn" style="background:#f59e0b;color:#09090b;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">Google Login</button>
+    <button id="kdSyncBtn" style="display:none;background:#10b981;color:#fff;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">☁️ Save Plan</button>
+    <button id="kdLogoutBtn" style="display:none;background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:99px;font-weight:600;cursor:pointer;">Logout</button>
+  </div>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDrye3flCo6zvxIrt0kSEIQ-KtIKB_MC-Q",
-    authDomain: "kashidarshan-varanasi.firebaseapp.com",
-    projectId: "kashidarshan-varanasi",
-    storageBucket: "kashidarshan-varanasi.firebasestorage.app",
-    messagingSenderId: "58467315847",
-    appId: "1:58467315847:web:7ce5b1d17b84a8cdff4822",
-    measurementId: "G-F10JQ5JKZ2"
-  };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrye3flCo6zvxIrt0kSEIQ-KtIKB_MC-Q",
+      authDomain: "kashidarshan-varanasi.firebaseapp.com",
+      projectId: "kashidarshan-varanasi",
+      storageBucket: "kashidarshan-varanasi.firebasestorage.app",
+      messagingSenderId: "58467315847",
+      appId: "1:58467315847:web:7ce5b1d17b84a8cdff4822",
+      measurementId: "G-F10JQ5JKZ2"
+    };
 
-  const userText = document.getElementById("kdUserText");
-  const loginBtn = document.getElementById("kdLoginBtn");
-  const syncBtn = document.getElementById("kdSyncBtn");
-  const logoutBtn = document.getElementById("kdLogoutBtn");
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-  function getLocalPlanData() {
-    const data = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      data[k] = localStorage.getItem(k);
+    const userText = document.getElementById("kdUserText");
+    const loginBtn = document.getElementById("kdLoginBtn");
+    const syncBtn = document.getElementById("kdSyncBtn");
+    const logoutBtn = document.getElementById("kdLogoutBtn");
+
+    function getLocalPlanData() {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        data[k] = localStorage.getItem(k);
+      }
+      return data;
     }
-    return data;
-  }
 
-  async function savePlanToCloud(user, showAlert = true) {
-    if (!user) return;
-    await setDoc(doc(db, "userPlans", user.uid), {
-      email: user.email,
-      name: user.displayName,
-      planData: getLocalPlanData(),
-      updatedAt: new Date().toISOString()
-    });
-    if (showAlert) alert("✅ Tumhara Kashi Plan cloud mein save ho gaya! Ab kisi bhi mobile/PC par login karke dekh sakte ho.");
-  }
-
-  async function loadPlanFromCloud(user) {
-    const snap = await getDoc(doc(db, "userPlans", user.uid));
-    if (snap.exists() && snap.data().planData) {
-      const cloudData = snap.data().planData;
-      let changed = false;
-      Object.entries(cloudData).forEach(([k, v]) => {
-        if (localStorage.getItem(k) !== v) {
-          localStorage.setItem(k, v);
-          changed = true;
-        }
+    async function savePlanToCloud(user, showAlert = true) {
+      if (!user) return;
+      await setDoc(doc(db, "userPlans", user.uid), {
+        email: user.email,
+        name: user.displayName,
+        planData: getLocalPlanData(),
+        updatedAt: new Date().toISOString()
       });
-      if (changed) location.reload();
+      if (showAlert) alert("✅ Tumhara Kashi Plan cloud mein save ho gaya! Ab kisi bhi mobile/PC par login karke dekh sakte ho.");
     }
-  }
 
-  loginBtn.onclick = async () => {
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (err) {
-      alert("Login Error: " + err.message);
+    async function loadPlanFromCloud(user) {
+      const snap = await getDoc(doc(db, "userPlans", user.uid));
+      if (snap.exists() && snap.data().planData) {
+        const cloudData = snap.data().planData;
+        let changed = false;
+        Object.entries(cloudData).forEach(([k, v]) => {
+          if (localStorage.getItem(k) !== v) {
+            localStorage.setItem(k, v);
+            changed = true;
+          }
+        });
+        if (changed) location.reload();
+      }
     }
-  };
 
-  syncBtn.onclick = () => savePlanToCloud(auth.currentUser, true);
+    loginBtn.onclick = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("Login Error: " + err.message);
+      }
+    };
 
-  logoutBtn.onclick = async () => {
-    await signOut(auth);
-    localStorage.clear();
-    location.reload();
-  };
+    syncBtn.onclick = () => savePlanToCloud(auth.currentUser, true);
 
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      userText.textContent = "👤 " + (user.displayName || user.email).split(" ")[0];
-      loginBtn.style.display = "none";
-      syncBtn.style.display = "inline-block";
-      logoutBtn.style.display = "inline-block";
-      await loadPlanFromCloud(user);
-    } else {
-      userText.textContent = "☁️ Sync your Kashi Plan";
-      loginBtn.style.display = "inline-block";
-      syncBtn.style.display = "none";
-      logoutBtn.style.display = "none";
-    }
-  });
-</script>
+    logoutBtn.onclick = async () => {
+      await signOut(auth);
+      alert("Logged out!");
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const qaNameInput = document.getElementById("qaName");
+      if (user) {
+        window.kashiUser = user;
+        userText.textContent = "👤 " + (user.displayName || user.email).split(" ")[0];
+        loginBtn.style.display = "none";
+        syncBtn.style.display = "inline-block";
+        logoutBtn.style.display = "inline-block";
+        if (qaNameInput) qaNameInput.value = user.displayName || user.email.split("@")[0];
+        await loadPlanFromCloud(user);
+      } else {
+        window.kashiUser = null;
+        userText.textContent = "☁️ Sync your Kashi Plan";
+        loginBtn.style.display = "inline-block";
+        syncBtn.style.display = "none";
+        logoutBtn.style.display = "none";
+      }
+    });
+  </script>
+
   <script>
-  function updateKashiClock() {
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      weekday: 'short',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-    const timeStr = now.toLocaleTimeString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    });
-    const el = document.getElementById('liveDateTime');
-    if (el) el.textContent = `${dateStr} | ${timeStr} IST`;
-  }
-  updateKashiClock();
-  setInterval(updateKashiClock, 1000);
-</script>
+    (function () {
+      function updateKashiClock() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+        const timeStr = now.toLocaleTimeString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        });
+        const el = document.getElementById("liveDateTime");
+        if (el) el.textContent = `${dateStr} | ${timeStr} IST`;
+      }
+      updateKashiClock();
+      setInterval(updateKashiClock, 1000);
+    })();
+  </script>
 </body>
 </html>
+
+  
