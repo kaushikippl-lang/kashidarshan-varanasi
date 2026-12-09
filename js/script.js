@@ -1,7 +1,7 @@
-// Complete Data: All 23 Temples + All 25 Ghats + Heritage with Coordinates for Interactive Map
+// Complete Data: All 24 Temples + All 27 Ghats + Heritage with Coordinates for Interactive Map
 const placesData = [
   // ==========================================
-  // 23 SACRED TEMPLES OF VARANASI
+  // 24 SACRED TEMPLES OF VARANASI
   // ==========================================
   {
     id: "kashi-vishwanath",
@@ -417,7 +417,6 @@ const placesData = [
     fullDesc: "मां कालरात्रि का स्वरूप विकराल होने के साथ-साथ भक्तों के लिए अत्यंत शुभफलदायी (शुभंकरी) है। सप्तमी तिथि पर यहां लाखों श्रद्धालु दर्शन हेतु उमड़ते हैं।",
     tip: "कालिका गली में स्थित होने के कारण विश्वनाथ मंदिर के पास से पैदल आसानी से पहुंचा जा सकता है।"
   },
-
   {
     id: "maa-sheetla-temple",
     name: "24. मां शीतला मंदिर (Maa Sheetla Temple)",
@@ -890,7 +889,6 @@ const placesData = [
     fullDesc: "पौराणिक मान्यताओं के अनुसार भगवान विष्णु ने काशी में सर्वप्रथम यहीं अपने चरण रखे थे। यहां गंगा और वरुणा नदी का शांत संगम होता है।",
     tip: "पंचक्रोशी यात्रा का समापन इसी पावन आदि केशव घाट पर होता है।"
   },
-
   {
     id: "bhadaini-ghat",
     name: "26. भदैनी घाट (Bhadaini Ghat)",
@@ -1051,7 +1049,7 @@ const defaultVlogs = [
     link: "https://www.youtube.com/results?search_query=kashi+vishwanath+annapurna+vishalakshi+vlog"
   },
   {
-    title: "All 25 Ghats Boat Ride: Assi Ghat to Namo & Adi Keshav Sangam",
+    title: "All 27 Ghats Boat Ride: Assi Ghat to Namo & Adi Keshav Sangam",
     creator: "Kashi Trails",
     location: "Dashashwamedh Ghat",
     note: "Morning sunrise boat covers all ghats from Assi, Tulsi, Kedar, Darbhanga, Manikarnika up to Namo Ghat.",
@@ -1284,7 +1282,7 @@ const foodData = [
 const activitiesData = [
   {
     id: "act1",
-    name: "Sunrise Boat Ride Across All 25 Famous Ghats",
+    name: "Sunrise Boat Ride Across All 27 Famous Ghats",
     time: "morning",
     timeLabel: "🌅 Morning (5:30 AM)",
     desc: "Glide past Assi, Kedar, Darbhanga, Dashashwamedh, Manikarnika, Panchganga, and Namo Ghat."
@@ -1312,14 +1310,17 @@ const activitiesData = [
   }
 ];
 
+// Default Q&A Tips (shown if database has no posts yet)
+const defaultQAPosts = [
+  { name: "Rohan S.", text: "Swarved Mahamandir (Umaraha) and Markandey Mahadev (Kaithi) are on the same Ghazipur highway—best covered together by cab or auto!", likes: 18, isDefault: true },
+  { name: "Meera K.", text: "Pro tip: Take an e-rickshaw to Godowlia and walk to Vishwanath, Annapurna, Vishalakshi & Kalratri temples—all are within 5–10 mins walk.", likes: 14, isDefault: true }
+];
+
 // State
 let itinerary = JSON.parse(localStorage.getItem("kashi_plan")) || [];
 let tastedFoods = JSON.parse(localStorage.getItem("kashi_foods")) || [];
-let userVlogs = JSON.parse(localStorage.getItem("kashi_vlogs")) || defaultVlogs;
-let qaPosts = JSON.parse(localStorage.getItem("kashi_qa")) || [
-  { name: "Rohan S.", text: "Swarved Mahamandir (Umaraha) and Markandey Mahadev (Kaithi) are on the same Ghazipur highway—best covered together by cab or auto!", votes: 18 },
-  { name: "Meera K.", text: "Pro tip: Take an e-rickshaw to Godowlia and walk to Vishwanath, Annapurna, Vishalakshi & Kalratri temples—all are within 5–10 mins walk.", votes: 14 }
-];
+let userVlogs = [...defaultVlogs];
+let qaPosts = [...defaultQAPosts];
 
 let currentPlaceFilter = "all";
 let currentSearchQuery = "";
@@ -1379,12 +1380,10 @@ let markerMap = {};
 function initVaranasiMap() {
   map = L.map("varanasiMap").setView([25.3085, 83.0105], 13);
 
-  // Use CartoDB Voyager & Esri World Imagery (Works smoothly on both file:// and web hosting without 403 blocks)
-  const streetLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    subdomains: "abcd",
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap &copy; CARTO | KashiDarshan Guide"
-  });
+  const streetLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: "&copy; OpenStreetMap contributors | KashiDarshan Guide"
+});
 
   const satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 18,
@@ -1466,9 +1465,19 @@ function focusOnMap(id, scrollSection = true) {
   }, 400);
 }
 
-// Render Vlogs
-function renderVlogs() {
+// Render Vlogs (Synced directly with Node.js SQLite DB — no ghost localStorage posts)
+async function renderVlogs() {
   const grid = document.getElementById("vlogsGrid");
+  try {
+    const res = await fetch("/api/vlogs");
+    const dbVlogs = await res.json();
+    userVlogs = Array.isArray(dbVlogs) && dbVlogs.length > 0
+      ? [...dbVlogs, ...defaultVlogs]
+      : [...defaultVlogs];
+  } catch {
+    userVlogs = [...defaultVlogs];
+  }
+
   grid.innerHTML = userVlogs.map((v, idx) => `
     <div class="card">
       <div class="card-banner" style="background: linear-gradient(135deg, #1e293b, #0f766e); color: #fff;">
@@ -1511,6 +1520,11 @@ function renderFood() {
 }
 
 function toggleFood(id) {
+  if (!window.kashiUser) {
+    alert("⚠️ Please sign in using the 'Google Login' button below to mark dishes as tasted!");
+    return;
+  }
+
   if (tastedFoods.includes(id)) {
     tastedFoods = tastedFoods.filter(f => f !== id);
   } else {
@@ -1601,8 +1615,13 @@ document.getElementById("calcFareBtn").addEventListener("click", () => {
   document.getElementById("resTip").textContent = `💡 ${data.tip}`;
 });
 
-// Itinerary Management
+// Itinerary Management (Requires Google Sign-In)
 function togglePlanItem(name) {
+  if (!window.kashiUser) {
+    alert("⚠️ Please sign in using the 'Google Login' button below to add items to your plan!");
+    return;
+  }
+
   if (itinerary.includes(name)) {
     itinerary = itinerary.filter(i => i !== name);
   } else {
@@ -1669,24 +1688,47 @@ function openVlogModal(idx) {
   document.getElementById("vlogModal").classList.remove("hidden");
 }
 
-// Q&A Wall
-function renderQA() {
+// Q&A Wall (Synced with Node.js SQLite Database & Live Upvotes)
+async function renderQA() {
   const list = document.getElementById("qaList");
+  if (!list) return;
+
+  try {
+    const res = await fetch("/api/qa");
+    const dbPosts = await res.json();
+    qaPosts = Array.isArray(dbPosts) && dbPosts.length > 0 ? dbPosts : [...defaultQAPosts];
+  } catch {
+    qaPosts = [...defaultQAPosts];
+  }
+
   list.innerHTML = qaPosts.map((post, i) => `
     <div class="qa-item">
       <div>
         <strong>${post.name}</strong>
         <p>${post.text}</p>
       </div>
-      <button class="upvote-btn" onclick="upvoteQA(${i})">👍 ${post.votes}</button>
+      <button class="upvote-btn" onclick="upvoteQA(${post.id || "null"}, ${i}, this)">👍 ${post.likes || post.votes || 1}</button>
     </div>
   `).join("");
 }
 
-function upvoteQA(idx) {
-  qaPosts[idx].votes += 1;
-  localStorage.setItem("kashi_qa", JSON.stringify(qaPosts));
-  renderQA();
+async function upvoteQA(id, idx, btn) {
+  if (!id) {
+    qaPosts[idx].likes = (qaPosts[idx].likes || 1) + 1;
+    if (btn) btn.textContent = `👍 ${qaPosts[idx].likes}`;
+    return;
+  }
+  try {
+    const res = await fetch("/api/qa/like", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    const data = await res.json();
+    if (data.likes && btn) {
+      btn.textContent = `👍 ${data.likes}`;
+    }
+  } catch {}
 }
 
 // Event Listeners
@@ -1728,31 +1770,60 @@ document.getElementById("cancelVlogBtn").addEventListener("click", () => {
   document.getElementById("vlogFormCard").classList.add("hidden");
 });
 
-document.getElementById("vlogForm").addEventListener("submit", e => {
+// Vlog Form -> Save directly to SQLite DB & Refresh
+document.getElementById("vlogForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const newVlog = {
-    title: document.getElementById("vlogTitle").value,
-    creator: document.getElementById("vlogCreator").value,
-    location: document.getElementById("vlogLocation").value,
-    link: document.getElementById("vlogLink").value,
-    note: document.getElementById("vlogNote").value
+  const payload = {
+    title: document.getElementById("vlogTitle").value.trim(),
+    creator: document.getElementById("vlogCreator").value.trim(),
+    location: document.getElementById("vlogLocation").value.trim(),
+    link: document.getElementById("vlogLink").value.trim(),
+    note: document.getElementById("vlogNote").value.trim()
   };
-  userVlogs.unshift(newVlog);
-  localStorage.setItem("kashi_vlogs", JSON.stringify(userVlogs));
-  renderVlogs();
+
+  try {
+    const res = await fetch("/api/vlogs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "Could not post vlog.");
+      return;
+    }
+  } catch (err) {
+    console.error("Vlog save error:", err);
+  }
+
+  await renderVlogs();
   e.target.reset();
   document.getElementById("vlogFormCard").classList.add("hidden");
 });
 
-document.getElementById("qaForm").addEventListener("submit", e => {
+// Q&A Form -> Save directly to SQLite DB & Refresh
+document.getElementById("qaForm").addEventListener("submit", async e => {
   e.preventDefault();
-  qaPosts.unshift({
-    name: document.getElementById("qaName").value,
-    text: document.getElementById("qaText").value,
-    votes: 1  
-  });
-  localStorage.setItem("kashi_qa", JSON.stringify(qaPosts));
-  renderQA();
+  const name = document.getElementById("qaName").value.trim();
+  const text = document.getElementById("qaText").value.trim();
+  if (!name || !text) return;
+
+  try {
+    const res = await fetch("/api/qa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, text }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "Could not post tip.");
+      return;
+    }
+  } catch (err) {
+    console.error("Q&A save error:", err);
+  }
+
+  await renderQA();
   e.target.reset();
 });
 
@@ -1800,111 +1871,777 @@ document.getElementById("menuToggle").addEventListener("click", () => {
   document.getElementById("navLinks").classList.toggle("show");
 });
 
-// Initialize
+// Live Varanasi Weather & Yatri Visitor Counter Badge
+
+// Initialize Everything
 renderPlaces();
-initVaranasiMap();
+try {
+  initVaranasiMap();
+} catch (err) {
+  console.warn("Leaflet map skipped (offline mode):", err);
+}
 renderVlogs();
 renderFood();
 renderActivities();
 renderQA();
 updatePlanUI();
 
+// ============================================================
+// PRO TRAVEL APP UPGRADES (Live Aarti + Panchang, GPS Near Me, Smart Planner)
+// ============================================================
+(function initKashiProFeatures() {
+  // 1. LIVE GANGA AARTI + PANCHANG + WEATHER + YATRI COUNTER PILL
+  async function mountLiveStatusPill() {
+    let labelText = "🪔 Sandhya Aarti";
+    let tithiText = "🪔 Kashi Panchang";
+    let tempText = "--°C";
+    let visitorsText = "108+";
+    let fullAdvisory = "🙏 Har Har Mahadev! Welcome to KashiDarshan.";
 
-const qaForm = document.getElementById("qaForm");
-const qaList = document.getElementById("qaList");
+    try {
+      const isNewSession = !sessionStorage.getItem("kashi_visited");
+      if (isNewSession) sessionStorage.setItem("kashi_visited", "1");
 
-async function saveQuestion(name, text) {
-  await fetch("/api/qa", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, text }),
-  });
-}
+      const res = await fetch(`/api/kashi-live?hit=${isNewSession ? 1 : 0}`);
+      const data = await res.json();
 
-async function loadQuestions() {
-  if (!qaList) return;
-  const res = await fetch("/api/qa");
-  const posts = await res.json();
+      if (data.aarti?.label) labelText = data.aarti.label;
+      if (data.panchang?.shortLabel) tithiText = data.panchang.shortLabel;
+      if (data.weather?.temp !== undefined) tempText = `${data.weather.temp}°C`;
+      if (data.visitors) visitorsText = data.visitors;
+      if (data.panchang && data.aarti) {
+        fullAdvisory = `${data.panchang.vaar} • ${data.panchang.tithi} — ${data.aarti.crowdAlert}`;
+      }
+    } catch {}
 
-  if (posts.length === 0) {
-    qaList.innerHTML = `<p class="muted">No questions yet. Be the first to post a Varanasi tip!</p>`;
-    return;
+    const oldBadge = document.getElementById("kashiLiveBadge");
+    if (oldBadge) oldBadge.remove();
+
+    const badge = document.createElement("div");
+    badge.id = "kashiLiveBadge";
+    badge.title = "Click for Today's Kashi Panchang & Crowd Advisory";
+    badge.style.cssText =
+      "position:fixed;bottom:14px;right:14px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,0.28);border:1px solid rgba(251,191,36,0.45);z-index:999;display:flex;gap:9px;align-items:center;cursor:pointer;";
+    badge.innerHTML = `
+      <span>${labelText}</span>
+      <span style="opacity:0.4">|</span>
+      <span>${tithiText}</span>
+      <span style="opacity:0.4">|</span>
+      <span>🌡️ ${tempText}</span>
+      <span style="opacity:0.4">|</span>
+      <span>🙏 ${visitorsText}</span>
+    `;
+    badge.onclick = () => {
+      if (window.showKashiToast) {
+        window.showKashiToast(fullAdvisory);
+      } else {
+        alert(fullAdvisory);
+      }
+    };
+    document.body.appendChild(badge);
   }
 
-  qaList.innerHTML = posts
-    .map(
-      (post) => `
-      <div class="qa-item">
-        <strong>${post.name}</strong>
-        <p>${post.text}</p>
+  // 2. GPS "NEAREST TO ME" DISTANCE FINDER
+  let userCoords = null;
+
+  function calcKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function injectDistanceBadges() {
+    if (!userCoords) return;
+    const cards = document.querySelectorAll("#placesGrid .card");
+    cards.forEach((card) => {
+      const titleEl = card.querySelector("h4");
+      const metaEl = card.querySelector(".card-meta");
+      if (!titleEl || !metaEl || metaEl.dataset.distAdded) return;
+
+      const place = placesData.find((p) => p.name === titleEl.textContent.trim());
+      if (place) {
+        const km = calcKm(userCoords.lat, userCoords.lng, place.lat, place.lng).toFixed(1);
+        metaEl.innerHTML += ` <span style="display:inline-block;margin-left:6px;background:#ecfdf5;color:#047857;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;">📏 ${km} km</span>`;
+        metaEl.dataset.distAdded = "1";
+      }
+    });
+  }
+
+  const placeFilterBar = document.getElementById("placeFilters");
+  if (placeFilterBar && !document.getElementById("nearMeFilterBtn")) {
+    const nearBtn = document.createElement("button");
+    nearBtn.id = "nearMeFilterBtn";
+    nearBtn.type = "button";
+    nearBtn.className = "filter-btn";
+    nearBtn.textContent = "📍 Nearest to Me";
+    nearBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("GPS location is not supported in this browser.");
+        return;
+      }
+      nearBtn.textContent = "⏳ Locating...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          placesData.sort(
+            (a, b) =>
+              calcKm(userCoords.lat, userCoords.lng, a.lat, a.lng) -
+              calcKm(userCoords.lat, userCoords.lng, b.lat, b.lng)
+          );
+          nearBtn.textContent = "📍 Sorted by Nearest";
+          nearBtn.style.borderColor = "#0f766e";
+          nearBtn.style.color = "#0f766e";
+          renderPlaces();
+          injectDistanceBadges();
+        },
+        () => {
+          nearBtn.textContent = "📍 Nearest to Me";
+          alert("⚠️ Please allow Location/GPS permission in your browser to find nearest temples & ghats.");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+    placeFilterBar.appendChild(nearBtn);
+
+    const placesGrid = document.getElementById("placesGrid");
+    if (placesGrid) {
+      new MutationObserver(injectDistanceBadges).observe(placesGrid, { childList: true });
+    }
+  }
+
+  // 3. SMART 1-CLICK YATRA GENERATOR + WHATSAPP SHARE IN PLAN DRAWER
+  const yatraPresets = {
+    "1day": [
+      "1. Shri Kashi Vishwanath Temple",
+      "2. मां अन्नपूर्णा मंदिर (Maa Annapurna Temple)",
+      "4. Kaal Bhairav Temple (काशी के कोतवाल)",
+      "1. दशाश्वमेध घाट (Dashashwamedh Ghat)",
+      "2. अस्सी घाट (Assi Ghat)"
+    ],
+    "2day": [
+      "1. Shri Kashi Vishwanath Temple",
+      "2. मां अन्नपूर्णा मंदिर (Maa Annapurna Temple)",
+      "3. मां विशालाक्षी मंदिर (Maa Vishalakshi Temple)",
+      "4. Kaal Bhairav Temple (काशी के कोतवाल)",
+      "5. Sankat Mochan Hanuman Temple",
+      "6. दुर्गा कुंड मंदिर (Durga Kund Temple)",
+      "7. Tulsi Manas Mandir",
+      "8. New Vishwanath Temple (BHU)",
+      "1. दशाश्वमेध घाट (Dashashwamedh Ghat)",
+      "2. अस्सी घाट (Assi Ghat)",
+      "13. नमो घाट (Namo Ghat)",
+      "Sarnath & Dhamek Stupa"
+    ],
+    "3day": [
+      "1. Shri Kashi Vishwanath Temple",
+      "2. मां अन्नपूर्णा मंदिर (Maa Annapurna Temple)",
+      "4. Kaal Bhairav Temple (काशी के कोतवाल)",
+      "5. Sankat Mochan Hanuman Temple",
+      "8. New Vishwanath Temple (BHU)",
+      "9. Nepali Temple (Kathwala Mandir)",
+      "16. Swarved Mahamandir Dham",
+      "17. श्री मार्कण्डेय महादेव मंदिर (Markandey Mahadev)",
+      "1. दशाश्वमेध घाट (Dashashwamedh Ghat)",
+      "2. अस्सी घाट (Assi Ghat)",
+      "5. पंचगंगा घाट (Panchganga Ghat)",
+      "13. नमो घाट (Namo Ghat)",
+      "Sarnath & Dhamek Stupa",
+      "Ramnagar Fort & Museum"
+    ]
+  };
+
+  function applySmartPreset(key) {
+    if (!window.kashiUser) {
+      alert("⚠️ Please sign in using the 'Google Login' button below to generate & save a Yatra plan!");
+      return;
+    }
+    itinerary = [...yatraPresets[key]];
+    localStorage.setItem("kashi_plan", JSON.stringify(itinerary));
+    updatePlanUI();
+    renderPlaces();
+    const activeTimeBtn = document.querySelector("#timeFilters .active");
+    if (activeTimeBtn) renderActivities(activeTimeBtn.dataset.time);
+  }
+
+  const planListEl = document.getElementById("planList");
+  if (planListEl && planListEl.parentElement && !document.getElementById("preset1Day")) {
+    const presetBox = document.createElement("div");
+    presetBox.style.cssText =
+      "background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;margin-bottom:12px;";
+    presetBox.innerHTML = `
+      <div style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:6px;">✨ 1-Click Smart Kashi Yatra Planner:</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="preset1Day" style="flex:1;padding:6px 8px;border:1px solid #f59e0b;background:#fff;color:#b45309;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">1-Day Express</button>
+        <button type="button" id="preset2Day" style="flex:1;padding:6px 8px;border:1px solid #f59e0b;background:#fff;color:#b45309;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">2-Day Complete</button>
+        <button type="button" id="preset3Day" style="flex:1;padding:6px 8px;border:1px solid #f59e0b;background:#fff;color:#b45309;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">3-Day Maha Yatra</button>
       </div>
-    `
-    )
-    .join("");
-}
+    `;
+    planListEl.parentElement.insertBefore(presetBox, planListEl);
 
-if (qaForm) {
-  qaForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const nameInput = document.getElementById("qaName");
-    const textInput = document.getElementById("qaText");
-
-    await saveQuestion(nameInput.value.trim(), textInput.value.trim());
-    nameInput.value = "";
-    textInput.value = "";
-    await loadQuestions(); // Refresh the wall immediately
-  });
-}
-// --- Auto-Sync Q&A and Vlogs to Node.js SQLite Database ---
-(function () {
-  // 1. Q&A Form ko SQLite se connect karo
-  const qaFormEl = document.getElementById("qaForm");
-  if (qaFormEl) {
-    qaFormEl.addEventListener(
-      "submit",
-      async () => {
-        const name = document.getElementById("qaName")?.value.trim();
-        const text = document.getElementById("qaText")?.value.trim();
-        if (!name || !text) return;
-
-        try {
-          await fetch("/api/qa", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, text }),
-          });
-        } catch (err) {
-          console.error("Q&A DB save error:", err);
-        }
-      },
-      true // capture phase: purane script ke input clear karne se pehle data read karega
-    );
+    document.getElementById("preset1Day").onclick = () => applySmartPreset("1day");
+    document.getElementById("preset2Day").onclick = () => applySmartPreset("2day");
+    document.getElementById("preset3Day").onclick = () => applySmartPreset("3day");
   }
 
-  // 2. Vlog Form ko SQLite se connect karo
-  const vlogFormEl = document.getElementById("vlogForm");
-  if (vlogFormEl) {
-    vlogFormEl.addEventListener(
-      "submit",
-      async () => {
-        const title = document.getElementById("vlogTitle")?.value.trim();
-        const creator = document.getElementById("vlogCreator")?.value.trim();
-        const location = document.getElementById("vlogLocation")?.value.trim();
-        const link = document.getElementById("vlogLink")?.value.trim() || "";
-        const note = document.getElementById("vlogNote")?.value.trim();
-        if (!title || !creator || !location || !note) return;
+  const copyBtn = document.getElementById("copyPlanBtn");
+  if (copyBtn && copyBtn.parentElement && !document.getElementById("waPlanShareBtn")) {
+    const waBtn = document.createElement("button");
+    waBtn.id = "waPlanShareBtn";
+    waBtn.type = "button";
+    waBtn.className = "btn btn-primary";
+    waBtn.style.background = "#16a34a";
+    waBtn.textContent = "📲 Share on WhatsApp";
+    waBtn.onclick = () => {
+      if (itinerary.length === 0) {
+        alert("Add temples or ghats to your Kashi Plan first!");
+        return;
+      }
+      const msg =
+        "🕉️ *My Varanasi (KashiDarshan) Yatra Plan:*\n\n" +
+        itinerary.map((item, idx) => `${idx + 1}. ${item}`).join("\n") +
+        "\n\n📍 Planned via KashiDarshan Guide";
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+    copyBtn.parentElement.insertBefore(waBtn, copyBtn.nextSibling);
+  }
 
-        try {
-          await fetch("/api/vlogs", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title, creator, location, link, note }),
-          });
-        } catch (err) {
-          console.error("Vlog DB save error:", err);
+  mountLiveStatusPill();
+})();
+
+// ============================================================
+// PREMIUM VISUAL EFFECTS & INTERACTIVE ANIMATIONS
+// ============================================================
+(function initKashiVisualEffects() {
+  if (document.getElementById("kashi-fx-styles")) return;
+
+  const style = document.createElement("style");
+  style.id = "kashi-fx-styles";
+  style.textContent = `
+    #kashiScrollBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, #ea580c, #f59e0b, #fde047);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+      z-index: 99999;
+      transition: width 0.1s ease-out;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease !important;
+    }
+    .card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 16px 32px -10px rgba(180, 83, 9, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+      border-color: rgba(245, 158, 11, 0.45) !important;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      transition: left 0.65s ease;
+    }
+    .card:hover::after {
+      left: 140%;
+    }
+    @keyframes kashiFadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .kashi-reveal {
+      animation: kashiFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes floatDiyaUp {
+      0%   { transform: translateY(0) scale(0.7) rotate(-6deg); opacity: 0; }
+      15%  { opacity: 1; }
+      50%  { transform: translateY(-45vh) scale(1.05) rotate(6deg); opacity: 0.95; }
+      100% { transform: translateY(-95vh) scale(0.9) rotate(-4deg); opacity: 0; }
+    }
+    .kashi-floating-diya {
+      position: fixed;
+      bottom: -30px;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 9998;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.9));
+      animation: floatDiyaUp linear forwards;
+    }
+    @keyframes sparklePop {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+    .kashi-sparkle {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      animation: sparklePop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #kashiToastContainer {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 99999;
+      pointer-events: none;
+    }
+    .kashi-toast {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-left: 4px solid #f59e0b;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      transform: translateX(120%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .kashi-toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .kashi-fab-btn {
+      position: fixed;
+      right: 14px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.25s ease;
+      z-index: 998;
+    }
+    .kashi-fab-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.4);
+    }
+  `;
+  document.head.appendChild(style);
+
+  const scrollBar = document.createElement("div");
+  scrollBar.id = "kashiScrollBar";
+  document.body.appendChild(scrollBar);
+
+  const topBtn = document.createElement("button");
+  topBtn.type = "button";
+  topBtn.className = "kashi-fab-btn";
+  topBtn.title = "Back to Top";
+  topBtn.textContent = "↑ Top";
+  topBtn.style.cssText =
+    "bottom:108px;background:linear-gradient(135deg,#1e293b,#334155);padding:7px 13px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;";
+  topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  document.body.appendChild(topBtn);
+
+  window.addEventListener("scroll", () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    scrollBar.style.width = `${pct}%`;
+
+    if (scrollTop > 350) {
+      topBtn.style.opacity = "1";
+      topBtn.style.pointerEvents = "auto";
+    } else {
+      topBtn.style.opacity = "0";
+      topBtn.style.pointerEvents = "none";
+    }
+  }, { passive: true });
+
+  const toastContainer = document.createElement("div");
+  toastContainer.id = "kashiToastContainer";
+  document.body.appendChild(toastContainer);
+
+  window.showKashiToast = function (message) {
+    const toast = document.createElement("div");
+    toast.className = "kashi-toast";
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add("show"));
+    setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 350);
+    }, 3200);
+  };
+
+  function launchGangaDiyas(count = 7) {
+    const icons = ["🪔", "🌸", "✨", "🪔", "🌺"];
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const diya = document.createElement("div");
+        diya.className = "kashi-floating-diya";
+        diya.textContent = icons[i % icons.length];
+        diya.style.left = `${10 + Math.random() * 80}vw`;
+        diya.style.animationDuration = `${3.2 + Math.random() * 1.8}s`;
+        document.body.appendChild(diya);
+        setTimeout(() => diya.remove(), 5200);
+      }, i * 160);
+    }
+  }
+
+  const diyaBtn = document.createElement("button");
+  diyaBtn.type = "button";
+  diyaBtn.className = "kashi-fab-btn";
+  diyaBtn.textContent = "🪔 Deepdaan";
+  diyaBtn.style.cssText =
+    "bottom:60px;background:linear-gradient(135deg,#ea580c,#d97706);padding:8px 14px;border-radius:999px;font-size:12px;";
+  diyaBtn.onclick = () => {
+    launchGangaDiyas(8);
+    showKashiToast("🪔 Har Har Mahadev! Sacred Diya offered at Maa Ganga.");
+  };
+  document.body.appendChild(diyaBtn);
+
+  function triggerSparkles(x, y) {
+    const colors = ["#f59e0b", "#ea580c", "#fde047", "#10b981", "#fb7185"];
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement("div");
+      sp.className = "kashi-sparkle";
+      const angle = (Math.PI * 2 * i) / 14;
+      const dist = 35 + Math.random() * 40;
+      sp.style.left = `${x}px`;
+      sp.style.top = `${y}px`;
+      sp.style.background = colors[i % colors.length];
+      sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+      sp.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 700);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const label = btn.textContent || "";
+
+    if (label.includes("Mark as Tasted") && window.kashiUser) {
+      triggerSparkles(e.clientX, e.clientY);
+      showKashiToast("🍲 Banarasi delicacy added to your Foodie Score!");
+    } else if ((label.includes("+ Plan") || label.includes("+ Add Activity")) && window.kashiUser) {
+      triggerSparkles(e.clientX, e.clientY);
+      showKashiToast("🛕 Added to your Kashi Yatra Plan!");
+    } else if (btn.id === "copyPlanBtn" && itinerary.length > 0) {
+      showKashiToast("📋 Yatra Itinerary copied to clipboard!");
+    }
+  });
+
+  function animateCardsInGrid(grid) {
+    if (!grid) return;
+    const cards = grid.querySelectorAll(".card");
+    cards.forEach((card, idx) => {
+      card.classList.remove("kashi-reveal");
+      card.style.animationDelay = `${Math.min(idx * 45, 360)}ms`;
+      void card.offsetWidth;
+      card.classList.add("kashi-reveal");
+    });
+  }
+
+  ["placesGrid", "vlogsGrid", "foodGrid", "activitiesGrid"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    animateCardsInGrid(el);
+    new MutationObserver(() => animateCardsInGrid(el)).observe(el, { childList: true });
+  });
+})();
+
+// ============================================================
+// BANARASI FOOD CULTURE & TASTING CHECKLIST PRO UPGRADE
+// ============================================================
+(function upgradeBanarasiFoodSection() {
+  const foodGrid = document.getElementById("foodGrid");
+  if (!foodGrid || document.getElementById("kashiFoodToolbar")) return;
+
+  const categoryMeta = {
+    chaat:        { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🍲", grad: "linear-gradient(135deg, #ea580c, #f59e0b)" },
+    kachori:      { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🥟", grad: "linear-gradient(135deg, #d97706, #fbbf24)" },
+    "chura-matar":{ cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🫛", grad: "linear-gradient(135deg, #15803d, #84cc16)" },
+    baati:        { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🔥", grad: "linear-gradient(135deg, #b45309, #ea580c)" },
+    golgappe:     { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🫧", grad: "linear-gradient(135deg, #0d9488, #f59e0b)" },
+    "banarasi-chaat":{ cat: "chaat", label: "🌶️ Chaat & Snacks", emoji: "🥗", grad: "linear-gradient(135deg, #e11d48, #fb923c)" },
+    "dahi-bada":  { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🥣", grad: "linear-gradient(135deg, #0284c7, #38bdf8)" },
+    samosa:       { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🔺", grad: "linear-gradient(135deg, #c2410c, #fbbf24)" },
+    "aloo-tikki": { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🥔", grad: "linear-gradient(135deg, #b91c1c, #f59e0b)" },
+    "matar-chaat":{ cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🍛", grad: "linear-gradient(135deg, #ca8a04, #4ade80)" },
+    "palak-chaat":{ cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🥬", grad: "linear-gradient(135deg, #166534, #22c55e)" },
+    "puri-sabzi": { cat: "chaat",  label: "🌶️ Chaat & Snacks", emoji: "🫓", grad: "linear-gradient(135deg, #ea580c, #fde047)" },
+    malaiyo:      { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "☁️", grad: "linear-gradient(135deg, #f59e0b, #fef08a)" },
+    "lal-peda":   { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🟠", grad: "linear-gradient(135deg, #9a3412, #ea580c)" },
+    launglata:    { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🥟", grad: "linear-gradient(135deg, #b45309, #f59e0b)" },
+    rabri:        { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🍨", grad: "linear-gradient(135deg, #d97706, #fde68a)" },
+    jalebi:       { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🥨", grad: "linear-gradient(135deg, #ea580c, #fbbf24)" },
+    imarti:       { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🏵️", grad: "linear-gradient(135deg, #dc2626, #fb923c)" },
+    "malai-gilauri":{ cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🤍", grad: "linear-gradient(135deg, #0284c7, #bae6fd)" },
+    kalakand:     { cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🧈", grad: "linear-gradient(135deg, #ca8a04, #fef3c7)" },
+    "gulab-jamun":{ cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🟤", grad: "linear-gradient(135deg, #7c2d12, #c2410c)" },
+    "malai-laddu":{ cat: "mithai", label: "🍮 Mithai & Sweets", emoji: "🟡", grad: "linear-gradient(135deg, #eab308, #fef08a)" },
+    thandai:      { cat: "drinks", label: "🥛 Thandai & Chai",  emoji: "🍹", grad: "linear-gradient(135deg, #059669, #a3e635)" },
+    "kesar-doodh":{ cat: "drinks", label: "🥛 Thandai & Chai",  emoji: "🥛", grad: "linear-gradient(135deg, #d97706, #fde047)" },
+    "kulhad-chai":{ cat: "drinks", label: "🥛 Thandai & Chai",  emoji: "🫖", grad: "linear-gradient(135deg, #78350f, #d97706)" },
+    lassi:        { cat: "drinks", label: "🥛 Thandai & Chai",  emoji: "🥤", grad: "linear-gradient(135deg, #0369a1, #7dd3fc)" },
+    "badam-milk": { cat: "drinks", label: "🥛 Thandai & Chai",  emoji: "🌰", grad: "linear-gradient(135deg, #b45309, #fcd34d)" },
+    paan:         { cat: "paan",   label: "🍃 Paan & Thali",    emoji: "🍃", grad: "linear-gradient(135deg, #15803d, #10b981)" },
+    "sada-paan":  { cat: "paan",   label: "🍃 Paan & Thali",    emoji: "🌿", grad: "linear-gradient(135deg, #0f766e, #34d399)" },
+    "dum-aloo":   { cat: "paan",   label: "🍃 Paan & Thali",    emoji: "🍛", grad: "linear-gradient(135deg, #b91c1c, #f97316)" }
+  };
+
+  let currentFoodFilter = "all";
+  let currentFoodSearch = "";
+
+  const toolbar = document.createElement("div");
+  toolbar.id = "kashiFoodToolbar";
+  toolbar.style.cssText =
+    "display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:16px 0 20px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;";
+  toolbar.innerHTML = `
+    <div id="foodCategoryTabs" style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button type="button" class="filter-btn active" data-foodcat="all">🍽️ All (30)</button>
+      <button type="button" class="filter-btn" data-foodcat="chaat">🌶️ Chaat & Snacks</button>
+      <button type="button" class="filter-btn" data-foodcat="mithai">🍮 Mithai & Sweets</button>
+      <button type="button" class="filter-btn" data-foodcat="drinks">🥛 Thandai & Chai</button>
+      <button type="button" class="filter-btn" data-foodcat="paan">🍃 Paan & Special</button>
+      <button type="button" class="filter-btn" data-foodcat="tasted">✅ Tasted</button>
+      <button type="button" class="filter-btn" data-foodcat="untasted">⏳ To Try</button>
+    </div>
+    <input
+      type="search"
+      id="foodSearchInput"
+      placeholder="🔍 Search dish or shop (e.g. Kachori, Godowlia)..."
+      style="padding:8px 14px;border:1px solid #fcd34d;border-radius:999px;font-size:13px;min-width:240px;outline:none;background:#fff;"
+    />
+  `;
+  foodGrid.parentElement.insertBefore(toolbar, foodGrid);
+
+  const rankEl = document.getElementById("foodieRank");
+  if (rankEl && rankEl.parentElement && !document.getElementById("shareFoodieBtn")) {
+    const shareFoodBtn = document.createElement("button");
+    shareFoodBtn.id = "shareFoodieBtn";
+    shareFoodBtn.type = "button";
+    shareFoodBtn.textContent = "📲 Share Foodie Score";
+    shareFoodBtn.style.cssText =
+      "margin-left:10px;padding:4px 11px;background:#16a34a;color:#fff;border:none;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;";
+    shareFoodBtn.onclick = () => {
+      const tastedNames = foodData
+        .filter((f) => tastedFoods.includes(f.id))
+        .map((f) => f.name);
+      const summary =
+        tastedNames.length > 0
+          ? tastedNames.slice(0, 10).join("\n• ") + (tastedNames.length > 10 ? `\n...and ${tastedNames.length - 10} more!` : "")
+          : "Just starting my Banarasi food trail!";
+      const msg = `🍲 *My KashiDarshan Foodie Rank:* ${rankEl.textContent}\n\n*Tasted in Varanasi:*\n• ${summary}\n\nExplore all 30 Banarasi delicacies on KashiDarshan!`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+    rankEl.parentElement.appendChild(shareFoodBtn);
+  }
+
+  renderFood = function () {
+    const q = currentFoodSearch.toLowerCase();
+    const filtered = foodData.filter((item) => {
+      const meta = categoryMeta[item.id] || { cat: "chaat" };
+      const isTasted = tastedFoods.includes(item.id);
+
+      let matchesCat = true;
+      if (currentFoodFilter === "tasted") matchesCat = isTasted;
+      else if (currentFoodFilter === "untasted") matchesCat = !isTasted;
+      else if (currentFoodFilter !== "all") matchesCat = meta.cat === currentFoodFilter;
+
+      const matchesSearch =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.spot.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q);
+
+      return matchesCat && matchesSearch;
+    });
+
+    if (filtered.length === 0) {
+      foodGrid.innerHTML = `<p class="muted">No matching Banarasi dish found. Try clearing your filter or search.</p>`;
+      updateFoodieScore();
+      return;
+    }
+
+    foodGrid.innerHTML = filtered
+      .map((item) => {
+        const isTasted = tastedFoods.includes(item.id);
+        const meta = categoryMeta[item.id] || {
+          label: "🍲 Banarasi Special",
+          emoji: "🍲",
+          grad: "linear-gradient(135deg, #ea580c, #f59e0b)",
+        };
+        const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+          item.spot.split("/")[0].trim() + " Varanasi"
+        )}`;
+
+        return `
+          <div class="card" style="${isTasted ? "border:1.5px solid #10b981;background:#f0fdf4;" : ""}">
+            <div class="card-banner" style="background:${meta.grad};min-height:84px;">
+              <span class="card-tag">${meta.label}</span>
+              <span class="must-visit-badge" style="background:rgba(255,255,255,0.92);color:#15803d;">🟢 Pure Veg</span>
+              <span style="font-size:32px;">${meta.emoji}</span>
+            </div>
+            <div class="card-body">
+              <span class="eyebrow">⏰ ${item.time}</span>
+              <h4>${item.name}</h4>
+              <p>${item.desc}</p>
+              <div class="card-meta">📍 ${item.spot}</div>
+              <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <button
+                  class="btn ${isTasted ? "btn-primary" : "btn-outline"} tasted-btn ${isTasted ? "tasted" : ""}"
+                  style="${isTasted ? "background:#059669;border-color:#059669;" : ""}"
+                  onclick="toggleFood('${item.id}')"
+                >
+                  ${isTasted ? "✓ Tasted in Kashi!" : "+ Mark as Tasted"}
+                </button>
+                <a
+                  href="${mapSearchUrl}"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-outline"
+                  style="text-decoration:none;"
+                >
+                  🗺️ Find Shop
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    updateFoodieScore();
+  };
+
+  const baseToggleFood = toggleFood;
+  toggleFood = function (id) {
+    const wasTasted = tastedFoods.includes(id);
+    baseToggleFood(id);
+    if (!wasTasted && window.showKashiToast) {
+      const count = tastedFoods.length;
+      if ([5, 10, 15, 25, 30].includes(count)) {
+        window.showKashiToast(`🏆 Milestone Unlocked! ${count}/30 Banarasi delicacies tasted!`);
+      }
+    }
+  };
+
+  toolbar.querySelectorAll("[data-foodcat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      toolbar.querySelector(".active")?.classList.remove("active");
+      btn.classList.add("active");
+      currentFoodFilter = btn.dataset.foodcat;
+      renderFood();
+    });
+  });
+
+  document.getElementById("foodSearchInput").addEventListener("input", (e) => {
+    currentFoodSearch = e.target.value;
+    renderFood();
+  });
+
+  renderFood();
+})();
+
+// ============================================================
+// PWA OFFLINE APP + WHATSAPP PLACE SHARE + REAL-TIME SSE STREAM
+// ============================================================
+(function initKashiPWAAndShare() {
+  // 1. Register PWA Manifest & Offline Service Worker
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "/manifest.json";
+    document.head.appendChild(link);
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  // 2. Auto-open place modal if visited via shared link (/?place=kashi-vishwanath)
+  const params = new URLSearchParams(window.location.search);
+  const sharedPlaceId = params.get("place");
+  if (sharedPlaceId && typeof openPlaceModal === "function") {
+    setTimeout(() => openPlaceModal(sharedPlaceId), 450);
+  }
+
+  // 3. Add "📲 Share Place" button inside Place Details Modal
+  const baseOpenPlaceModal = openPlaceModal;
+  openPlaceModal = function (id) {
+    baseOpenPlaceModal(id);
+    const place = placesData.find((p) => p.id === id);
+    const addBtn = document.getElementById("modalAddPlanBtn");
+    if (!place || !addBtn || !addBtn.parentElement) return;
+
+    let waPlaceBtn = document.getElementById("modalShareWhatsAppBtn");
+    if (!waPlaceBtn) {
+      waPlaceBtn = document.createElement("button");
+      waPlaceBtn.id = "modalShareWhatsAppBtn";
+      waPlaceBtn.type = "button";
+      waPlaceBtn.className = "btn btn-primary";
+      waPlaceBtn.style.background = "#16a34a";
+      addBtn.parentElement.appendChild(waPlaceBtn);
+    }
+    waPlaceBtn.textContent = "📲 Share Place";
+    waPlaceBtn.onclick = () => {
+      const shareUrl = `${window.location.origin}/?place=${encodeURIComponent(place.id)}`;
+      const msg =
+        `🕉️ *${place.name}*\n` +
+        `🙏 ${place.deity}\n` +
+        `📍 ${place.location}\n` +
+        `⏰ Timings: ${place.time}\n` +
+        `💡 Tip: ${place.tip}\n\n` +
+        `🔗 View Details & Map: ${shareUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+  };
+
+  // 4. Shared Real-Time SSE Stream
+  if (typeof EventSource !== "undefined") {
+    window.__kashiSSE = window.__kashiSSE || new EventSource("/api/live-stream");
+
+    window.__kashiSSE.addEventListener("new_vlog", (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (typeof renderVlogs === "function") renderVlogs();
+        if (window.showKashiToast) {
+          window.showKashiToast(`🎥 New Vlog added by ${data.creator} (${data.location})!`);
         }
-      },
-      true
-    );
+      } catch {}
+    });
+
+    window.__kashiSSE.addEventListener("new_qa", (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (typeof renderQA === "function") renderQA();
+        if (window.showKashiToast) {
+          window.showKashiToast(`💬 New Kashi Tip posted by ${data.name}!`);
+        }
+      } catch {}
+    });
+
+    window.__kashiSSE.addEventListener("presence", (e) => {
+      try {
+        const p = JSON.parse(e.data);
+        const el = document.getElementById("kashiHeroOnlinePill");
+        if (el && p.online) el.textContent = `${p.online} Online`;
+      } catch {}
+    });
   }
 })();
+
